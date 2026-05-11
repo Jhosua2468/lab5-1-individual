@@ -1,0 +1,30 @@
+{
+  "name": "lab5-1-individual",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jhosua2468/lab5-1-individual.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Jhosua2468/lab5-1-individual/issues"
+  },
+  "homepage": "https://github.com/Jhosua2468/lab5-1-individual#readme",
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.3.0",
+    "jest": "^30.4.2",
+    "supertest": "^7.2.2"
+  }
+}
