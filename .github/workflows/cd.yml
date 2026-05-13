@@ -1,0 +1,55 @@
+name: CD - Individual Practice
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del codigo
+        uses: actions/checkout@v4
+
+      - name: Login a Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build de la imagen
+        run: docker build -t ${{ secrets.DOCKER_USERNAME }}/mi-app:${{ github.sha }} .
+
+      - name: Escaneo de vulnerabilidades (Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ secrets.DOCKER_USERNAME }}/mi-app:${{ github.sha }}
+          format: 'table'
+          exit-code: '0' # No detiene el pipeline si hay errores, solo informa
+          severity: 'CRITICAL,HIGH'
+
+      - name: Push de la imagen
+        run: |
+          docker tag ${{ secrets.DOCKER_USERNAME }}/mi-app:${{ github.sha }} ${{ secrets.DOCKER_USERNAME }}/mi-app:latest
+          docker push ${{ secrets.DOCKER_USERNAME }}/mi-app:${{ github.sha }}
+          docker push ${{ secrets.DOCKER_USERNAME }}/mi-app:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment: production # <--- VINCULACIÓN AL ENTORNO
+    steps:
+      - name: Desplegar en produccion
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            IMAGE="${{ secrets.DOCKER_USERNAME }}/mi-app:latest"
+            docker pull $IMAGE
+            docker stop mi-app || true
+            docker rm mi-app || true
+            docker run -d --name mi-app --restart unless-stopped -p 80:3000 $IMAGE
+            docker system prune -f
+            
