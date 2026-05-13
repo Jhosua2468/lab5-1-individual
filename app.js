@@ -6,6 +6,11 @@ let tasks = [
   { id: 1, title: 'Estudiar para el examen', completed: false },
 ];
 
+// ENDPOINT DE SALUD (VITAL PARA EL DESPLIEGUE)
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', version: '2.0.0' });
+});
+
 app.get('/tasks', (req, res) => res.status(200).json(tasks));
 
 app.post('/tasks', (req, res) => {
@@ -20,4 +25,3 @@ app.delete('/tasks/:id', (req, res) => {
 });
 
 module.exports = app;
-//prueba de CI 
